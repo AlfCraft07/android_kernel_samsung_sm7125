@@ -2941,7 +2941,7 @@ static void fts_set_input_prop(struct fts_ts_info *info, struct input_dev *dev, 
 
 static void fts_set_input_prop_proximity(struct fts_ts_info *info, struct input_dev *dev)
 {
-	char phys[64] = { 0 };
+	static char phys[64] = { 0 };
 
 	snprintf(phys, sizeof(phys), "%s/input1", dev->name);
 	dev->phys = phys;

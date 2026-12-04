@@ -932,6 +932,8 @@ unsigned int min_possible_efficiency = UINT_MAX;
 
 unsigned int sysctl_sched_conservative_pl;
 unsigned int sysctl_sched_many_wakeup_threshold = 1000;
+/* util threshold for low latency tasks; 0 = off (CAF default), written by the perf HAL at app launch/scroll */
+unsigned int sysctl_walt_low_latency_task_threshold;
 
 #define INC_STEP 8
 #define DEC_STEP 2

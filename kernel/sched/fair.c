@@ -8116,10 +8116,23 @@ static inline struct energy_env *get_eenv(struct task_struct *p, int prev_cpu)
 	return eenv;
 }
 
+#ifdef CONFIG_SCHED_WALT
+/* CAF msm-4.19 walt_low_latency_task(): flagged and task util below the threshold */
+static inline bool walt_low_latency_task(struct task_struct *p)
+{
+	return (p->flags & PF_LOW_LATENCY) &&
+		sysctl_walt_low_latency_task_threshold &&
+		task_util(p) < sysctl_walt_low_latency_task_threshold;
+}
+#else
+static inline bool walt_low_latency_task(struct task_struct *p) { return false; }
+#endif
+
 static inline int wake_to_idle(struct task_struct *p)
 {
 	return (current->flags & PF_WAKE_UP_IDLE) ||
-		 (p->flags & PF_WAKE_UP_IDLE);
+		 (p->flags & PF_WAKE_UP_IDLE) ||
+		 walt_low_latency_task(p);
 }
 
 #ifdef CONFIG_SCHED_WALT

@@ -1645,6 +1645,7 @@ extern struct pid *cad_pid;
  */
 #define PF_IDLE			0x00000002	/* I am an IDLE thread */
 #define PF_EXITING		0x00000004	/* Getting shut down */
+#define PF_LOW_LATENCY		0x00000008	/* WALT: low latency task (perf HAL sched_low_latency) */
 #define PF_VCPU			0x00000010	/* I'm a virtual CPU */
 #define PF_WQ_WORKER		0x00000020	/* I'm a workqueue worker */
 #define PF_FORKNOEXEC		0x00000040	/* Forked but didn't exec */
@@ -2086,6 +2087,20 @@ static inline int sched_set_wake_up_idle(struct task_struct *p,
 	else
 		p->flags &= ~PF_WAKE_UP_IDLE;
 
+	return 0;
+}
+
+static inline u32 sched_get_low_latency(struct task_struct *p)
+{
+	return !!(p->flags & PF_LOW_LATENCY);
+}
+
+static inline int sched_set_low_latency(struct task_struct *p, int enable)
+{
+	if (enable)
+		p->flags |= PF_LOW_LATENCY;
+	else
+		p->flags &= ~PF_LOW_LATENCY;
 	return 0;
 }
 

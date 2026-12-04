@@ -107,6 +107,9 @@
 #define FASTRPC_STATIC_HANDLE_MAX (20)
 #define FASTRPC_LATENCY_CTRL_ENB  (1)
 
+/* Upper bound (ms) for a FASTRPC_CONTROL_PM request to keep the system awake */
+#define MAX_PM_TIMEOUT_MS 50
+
 #define MAX_SIZE_LIMIT (0x78000000)
 #define INIT_FILELEN_MAX (2*1024*1024)
 #define INIT_MEMLEN_MAX  (8*1024*1024)
@@ -2021,6 +2024,26 @@ static inline void fastrpc_pm_relax(bool *pm_awake_voted, int channel_type)
 	*pm_awake_voted = false;
 }
 
+/*
+ * FASTRPC_CONTROL_PM: vote with PM to abort any suspend in progress and keep
+ * the system awake for @timeout_ms, using the same wakeup sources as the
+ * FASTRPC_CONTROL_WAKELOCK path. The vote is timed and expires on its own.
+ */
+static inline void fastrpc_pm_awake_timeout(int channel_type,
+				unsigned int timeout_ms)
+{
+	struct fastrpc_apps *me = &gfa;
+	struct wakeup_source *wake_source = NULL;
+
+	if (channel_type == SECURE_CHANNEL)
+		wake_source = me->wake_source_secure;
+	else if (channel_type == NON_SECURE_CHANNEL)
+		wake_source = me->wake_source;
+
+	if (wake_source)
+		pm_wakeup_ws_event(wake_source, timeout_ms, true);
+}
+
 static int fastrpc_internal_invoke(struct fastrpc_file *fl, uint32_t mode,
 				   uint32_t kernel,
 				   struct fastrpc_ioctl_invoke_crc *inv)
@@ -3791,6 +3814,8 @@ static int fastrpc_internal_control(struct fastrpc_file *fl,
 {
 	int err = 0;
 	int latency;
+	int cid;
+	unsigned int timeout;
 
 	VERIFY(err, !IS_ERR_OR_NULL(fl) && !IS_ERR_OR_NULL(fl->apps));
 	if (err)
@@ -3818,6 +3843,26 @@ static int fastrpc_internal_control(struct fastrpc_file *fl,
 		break;
 	case FASTRPC_CONTROL_WAKELOCK:
 		fl->wake_enable = cp->wp.enable;
+		break;
+	case FASTRPC_CONTROL_PM:
+		if (!fl->wake_enable) {
+			/* Kernel PM voting not requested by this application */
+			err = -EACCES;
+			goto bail;
+		}
+		cid = fl->cid;
+		if (cid < ADSP_DOMAIN_ID || cid >= NUM_CHANNELS) {
+			err = -ECHRNG;
+			goto bail;
+		}
+		timeout = min_t(unsigned int, cp->pm.timeout,
+				MAX_PM_TIMEOUT_MS);
+		/*
+		 * A zero timeout would deactivate the shared wakeup source and
+		 * drop votes held by in-flight invokes, so treat it as a no-op.
+		 */
+		if (timeout)
+			fastrpc_pm_awake_timeout(gcinfo[cid].secure, timeout);
 		break;
 	default:
 		err = -EBADRQC;
