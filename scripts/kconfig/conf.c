@@ -597,9 +597,9 @@ int main(int ac, char **av)
 		printf("KCONFIG_VARIANT(%s)\n", name);
 		if (name) {
 			if (conf_read_simple(name, S_DEF_USER, false)) {
-				printf(_("***\n"
+				printf("***\n"
 					"*** Can't find variant configuration \"%s\"!\n"
-					"***\n"), name);
+					"***\n", name);
 				exit(1);
 			}
 		}
@@ -608,9 +608,9 @@ int main(int ac, char **av)
 		printf("KCONFIG_DEBUG(%s)\n", name);
 		if (name) {
 			if (conf_read_simple(name, S_DEF_USER, false)) {
-				printf(_("***\n"
+				printf("***\n"
 					"*** Can't find debug configuration \"%s\"!\n"
-					"***\n"), name);
+					"***\n", name);
 				exit(1);
 			}
 		}
