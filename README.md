@@ -10,34 +10,33 @@
 > Make sure you have build tools/packages installed, else it won't compile properly.
 
 ## Looking for linux readme?
-- [Click here](https://github.com/AlfCraft07/android_kernel_samsung_sm7125/blob/oneui/android16/README)
+- [Click here](https://github.com/AlfCraft07/android_kernel_samsung_sm7125/blob/oneui/android17/README)
+
+> [!CAUTION]
+> ### NOTE ABOUT RETIREMENT
+> This kernel will be retired in early 2028 following kernel 7.3's debut on gta4xlvewifi's stable ROManitas One UI 10 builds. The BPF backports from 6.1 will be the final ones to be implemented onto this kernel as major bugfixes and maintenance shift to the [new tree](https://github.com/AlfCraft07/android_kernel_samsung_sm7125-k73), after which the only work done on this kernel will be upstreams from LineageOS SM8150 kernel. This is expected to occur in late 2027.
 
 ### Features [To be added/Implemented] 
     [✅️ = Done | ❌️ = Not done yet]
 - Bootable with OneUI7 ✅
 - Bootable with OneUI8+ ✅
+- Bootable with OneUI9/9.5 ✅️
+- BPF backports from 6.1 ❌️
+- BPF backports from 5.15 ✅️
 - Upstreamed to 4.14.357 ✅️
 - KernelSU Next ✅️
 - Maybe more in future
 
-### Progress (Disclaimer: Kernel is most likely not the issue here)
-    [✅️ = Boots | ❌️ = Doesn't boot]
-- LineageOS boot ✅️
-- Stock boot ✅
-- TrebleDroid GSI boot ✅
-- LineageOS GSI boot ❌ (hangs on splash screen)
-- PixelOS GSI boot ✅
-- One UI 6 GSI boot ❌ (hangs on boot animation)
-- One UI 7 GSI boot ✅, but currently has userspace crashes when connected to WiFi
-- One UI 8 GSI boot ❌️ (restarts after 12-14 secs)
-- One UI 8 port boot ✅️, minor issues
-- One UI 8.5 ROM port boot ✅
+### Supports:
+- AOSP Android, versions 12 to 17 QPR3
+- OneUI, 4.1 to 9.5
+- maybe more
 
 ### Known issues
-- a52q: none so far
+- a52q: FOD may not work on AOSP (reported)
 - a72q: none so far
 - gta4xlvewifi: none so far
 - gta4xlve: none so far
 
 ### About this Repository:
-- This kernel was compiled in late May 2026 from the kernel source used in the One UI 8 port for the Galaxy A52 4G (SM-A525F), using a defconfig containing entries for P613 drivers. It has also recently been proven capable of booting OneUI 8 and 8.5.
+- This kernel was compiled in late May 2026 from the kernel source used in the One UI 8 port for the Galaxy A52 4G (SM-A525F), using a defconfig containing entries for P613 drivers.
